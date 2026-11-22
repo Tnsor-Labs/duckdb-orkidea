@@ -1,0 +1,8 @@
+[
+{"delay_ms": 0, "driver": "0.5.1", "ms_per_query": {"same_sql": 0.9, "new_sql": 1.56, "polars": 2.33}},
+{"delay_ms": 0, "driver": "0.5.2", "ms_per_query": {"same_sql": 0.81, "new_sql": 0.57, "polars": 0.81}},
+{"delay_ms": 1, "driver": "0.5.1", "ms_per_query": {"same_sql": 2.13, "new_sql": 3.06, "polars": 4.77}},
+{"delay_ms": 1, "driver": "0.5.2", "ms_per_query": {"same_sql": 1.96, "new_sql": 1.75, "polars": 2.06}},
+{"delay_ms": 20, "driver": "0.5.1", "ms_per_query": {"same_sql": 22.0, "new_sql": 41.9, "polars": 44.13}},
+{"delay_ms": 20, "driver": "0.5.2", "ms_per_query": {"same_sql": 21.85, "new_sql": 21.29, "polars": 21.85}}
+]

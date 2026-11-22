@@ -163,6 +163,24 @@ Both fetch about as many rows per round trip (8,192 and 10,000). Close to
 the database, decoding makes the difference; at 20 ms, the round trips take
 most of the time, and the two are level.
 
+### Small queries from Python
+
+pandas and polars run each query on a new DB-API cursor, which prepares it
+first. Up to 0.5.1, the driver parsed the statement on the server to
+prepare it, a second round trip for SQL the connection had not run before;
+0.5.2 prepares on the client. `bench/small_queries.sh` times a one-row query
+(measured on 2026-11-22, milliseconds per query, medians of five runs):
+
+| Delay | Same SQL, a bind parameter | New SQL each time | `pl.read_database` |
+| ---: | ---: | ---: | ---: |
+| 0 ms | 0.90 → **0.81** | 1.56 → **0.57** | 2.33 → **0.81** |
+| 1 ms | 2.13 → **1.96** | 3.06 → **1.75** | 4.77 → **2.06** |
+| 20 ms | 22.0 → **21.9** | 41.9 → **21.3** | 44.1 → **21.9** |
+
+Each cell gives Orkidea ADBC 0.5.1 → 0.5.2. A query with new SQL text,
+such as one with literals in it, and every `pl.read_database` call, now take
+one round trip instead of two. Running the same SQL again already took one.
+
 ## Caveats
 
 - One laptop (Intel Core i7-1165G7, 4 cores, 8 threads) runs both Oracle
@@ -196,6 +214,13 @@ above. `--engines` and `--queries` run part of it.
 `bench/network.sh` needs Docker and the lab container; it runs the network
 table's queries at each delay (default 0, 1, 5, and 20 ms) into
 `bench/results-network-<delay>ms.json`, and removes the delay when it ends.
+`bench/small_queries.sh` compares Python environments with the driver and
+polars installed, given as `LABEL=PYTHON` pairs, at 0, 1, and 20 ms, into
+`bench/results-small-queries.json`:
+
+```sh
+bench/small_queries.sh 0.5.1=/tmp/v051/bin/python 0.5.2=.venv/bin/python
+```
 
 `--runs` sets the number of timed runs (default 5). A full run takes about
 twenty minutes, most of it in the `oracle` extension's scans, and the
