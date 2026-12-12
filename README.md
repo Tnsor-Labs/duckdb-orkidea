@@ -4,7 +4,7 @@ A DuckDB extension for Oracle Database, built on the
 [Orkidea ADBC driver](https://github.com/Tnsor-Labs/orkidea-adbc). It is not
 affiliated with, sponsored by, or endorsed by Oracle Corporation.
 
-**Status:** version 0.4.1 (see the [changelog](CHANGELOG.md)). Install it
+**Status:** version 0.4.2 (see the [changelog](CHANGELOG.md)). Install it
 from the [DuckDB community extensions repository](https://duckdb.org/community_extensions/extensions/orkidea):
 
 ```sql

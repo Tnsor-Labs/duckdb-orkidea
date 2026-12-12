@@ -10,6 +10,33 @@ and this project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-12
+
+Orkidea 0.4.2 is built on the Orkidea driver 0.5.4. Testing both against
+Oracle Database XE 21c found the bugs below.
+
+### Queries
+
+- **Large results from Oracle Database 21c and older are fast** -- @hc12r.
+  Reading a large result got slower as it grew: from Oracle Database 21c
+  XE, 300,000 rows of 12 columns took 12 s through the driver, against
+  1.2 s with python-oracledb. They now take 1.0 s. Oracle Database 23ai
+  was not affected ([oracle/rust-oracledb#89](https://github.com/oracle/rust-oracledb/issues/89)).
+- **Queries with LOB columns run again after their cursor is invalidated**
+  -- @hc12r. After another session changed a table, for example by creating
+  an index on it, every later run of a cached query with a CLOB, BLOB,
+  JSON, or VECTOR column failed with ORA-01002 until the connection was
+  closed ([oracle/rust-oracledb#106](https://github.com/oracle/rust-oracledb/issues/106)).
+- **Boolean parameters work on Oracle Database 21c and older** -- @hc12r.
+  A query or statement given a Boolean in `params` failed with ORA-00932.
+  SQL there takes them as 1 and 0; PL/SQL still takes them as `BOOLEAN`.
+
+### Writing
+
+- **Boolean columns write to Oracle Database 21c and older** -- @hc12r.
+  These versions have no `BOOLEAN` for SQL, so writing one failed with
+  ORA-00932. They are now written as 1 and 0, and `NULL`.
+
 ## [0.4.1] - 2026-11-15
 
 Orkidea 0.4.1 is built on the Orkidea driver 0.5.1, which brings in the
@@ -272,7 +299,8 @@ The first release: secrets, `ATTACH` with filter, projection, `LIMIT`, and
 top-N pushdown, parallel snapshot scans, writes inside DuckDB transactions,
 `orkidea_query`, and `orkidea_execute`.
 
-[Unreleased]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.3.0...v0.3.1
