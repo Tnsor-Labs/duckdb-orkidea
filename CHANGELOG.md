@@ -10,6 +10,33 @@ and this project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-23
+
+Orkidea 0.4.3 is built on the Orkidea driver 0.5.5, which brings fixes from
+Oracle's Rust driver. Reading uses more CPU than in 0.4.2: about 0.2 s more
+per 300,000 rows of 12 columns.
+
+### Connecting
+
+- **One host that does not resolve no longer stops the others** -- @hc12r.
+  With a `CONNECT_STRING` that lists several addresses, a host name that
+  failed to resolve ended the attempt, even when another address was
+  reachable ([oracle/rust-oracledb#110](https://github.com/oracle/rust-oracledb/issues/110)).
+- **Service names with hyphens** -- @hc12r. `SERVICE 'my-service'`, or a
+  `CONNECT_STRING` such as `db:1521/my-service`, connected to the service
+  `my` ([oracle/rust-oracledb#115](https://github.com/oracle/rust-oracledb/issues/115)).
+- **A wallet's CA certificates are trusted** -- @hc12r. With a wallet that
+  holds a private key, the server's certificate is now also checked against
+  the wallet's certificates, so a private CA works without a separate trust
+  store ([oracle/rust-oracledb#25](https://github.com/oracle/rust-oracledb/issues/25)).
+
+### Writing
+
+- **Timestamps after year 9999 are refused** -- @hc12r. A DuckDB
+  timestamp past Oracle's range was written anyway, as a value Oracle then
+  failed to read back with ORA-01877; it now gives an error
+  ([oracle/rust-oracledb#99](https://github.com/oracle/rust-oracledb/issues/99)).
+
 ## [0.4.2] - 2026-12-12
 
 Orkidea 0.4.2 is built on the Orkidea driver 0.5.4. Testing both against
@@ -299,7 +326,8 @@ The first release: secrets, `ATTACH` with filter, projection, `LIMIT`, and
 top-N pushdown, parallel snapshot scans, writes inside DuckDB transactions,
 `orkidea_query`, and `orkidea_execute`.
 
-[Unreleased]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Tnsor-Labs/duckdb-orkidea/compare/v0.3.1...v0.4.0
